@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Salary{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Salary Calculator</h2>
+
+    <label>Employee ID</label>
+    <input id="emp" type="text" inputmode="numeric">
+
+    <label>Month</label>
+    <select id="month">
+        <option value="">Select</option>
+        <option value="1">January</option>
+        <option value="2">February</option>
+        <option value="3">March</option>
+        <option value="4">April</option>
+        <option value="5">May</option>
+        <option value="6">June</option>
+        <option value="7">July</option>
+        <option value="8">August</option>
+        <option value="9">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+    </select>
+
+    <label>Year</label>
+    <input id="year" type="number" value="2025">
+
+    <button id="calcBtn" onclick="calculate()" disabled>
+        Calculate Salary
+    </button>
+
+    <div id="result"></div>
+</div>
+
+<style>
+#result {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 5px;
+    display: none;
+}
+
+#result.updating {
+    display: block;
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+    font-weight: bold;
+    text-align: center;
+}
+
+#result.success {
+    display: block;
+    /* background-color: #d4edda; */
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+#result.error {
+    display: block;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    font-weight: bold;
+    text-align: center;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    emp.addEventListener("input", () => {
+        emp.value = emp.value.replace(/\D/g, "");
+        validate();
+    });
+    month.addEventListener("change", validate);
+    year.addEventListener("input", validate);
+    validate();
+});
+
+function validate() {
+    calcBtn.disabled = !(emp.value && month.value && year.value);
+}
+
+async function calculate() {
+    const resultDiv = document.getElementById("result");
+    const calcBtn = document.getElementById("calcBtn");
+    
+    // Reset status and show it
+    resultDiv.style.display = "";
+    resultDiv.className = "";
+    
+    // Show updating status
+    calcBtn.disabled = true;
+    resultDiv.className = "updating";
+    resultDiv.innerText = "⏳ Calculating salary...";
+
+    const monthValue = month.value.padStart(2, '0');
+    const yearValue = year.value;
+    const monthYear = `${yearValue}-${monthValue}`;
+
+    try {
+        const response = await fetch("/calculate-salary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                empid: emp.value,
+                month_year: monthYear
+            })
+        });
+        
+        const d = await response.json();
+        
+        if(d.status === "success") {
+            resultDiv.className = "success";
+            resultDiv.innerHTML = `
+                <p><strong>Employee:</strong> ${d.employee_name} (${d.employee_id})</p>
+                <hr>
+                <p><strong>Base Salary:</strong> ₹${d.base_salary.toFixed(2)}</p>
+                <p><strong>Present Days:</strong> ${d.present_days}</p>
+                <p><strong>Overtime Hours:</strong> ${d.overtime_hours}</p>
+                <p><strong>Overtime Pay:</strong> ₹${d.overtime_pay.toFixed(2)}</p>
+                <hr>
+                <p><strong>TOTAL SALARY:</strong> ₹${d.total_salary.toFixed(2)}</p>
+                <p style="font-size: 0.9em; color: #666;">Month: ${d.month}</p>
+            `;
+        } else {
+            resultDiv.className = "error";
+            resultDiv.innerHTML = `✗ Error: ${d.message}`;
+        }
+    } catch (err) {
+        console.error(err);
+        resultDiv.className = "error";
+        resultDiv.innerHTML = "✗ Network error occurred. Please try again.";
+    }
+    
+    validate();
+}
+</script>
+{% endblock %}

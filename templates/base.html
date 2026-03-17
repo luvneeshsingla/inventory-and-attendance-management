@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            background-image: url("https://images.pexels.com/photos/17075355/pexels-photo-17075355.jpeg?auto=compress&cs=tinysrgb&h=750&w=1260");
+            background-size: cover;
+            background-position: center;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #0171dc;
+            color: white;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            color: #cfd8ff;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 30px 35px;
+            width: 380px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        label {
+            margin-top: 14px;
+            display: block;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h3>EMPLOYEE</h3>
+    <a href="/attendance" class="{% if page=='attendance' %}active{% endif %}">Attendance</a>
+    <a href="/inventory" class="{% if page=='inventory' %}active{% endif %}">Inventory</a>
+    <a href="/salary" class="{% if page=='salary' %}active{% endif %}">Salary</a>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

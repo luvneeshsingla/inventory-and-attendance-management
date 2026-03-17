@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Attendance Updater</h2>
+
+    <label>Date</label>
+    <input id="date" type="date">
+
+    <label>Employee ID</label>
+    <input id="empid" type="text" inputmode="numeric">
+
+    <label>Status</label>
+    <select id="present">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+    </select>
+
+    <label>Overtime (hours)</label>
+    <input id="ot" type="number" min="0">
+
+    <button id="updateBtn" onclick="updateSheet()" disabled>
+        Update Attendance
+    </button>
+
+    <div id="status"></div>
+</div>
+
+<style>
+    #status {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-align: center;
+        display: none;
+    }
+    
+    #status.updating {
+        display: block;
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+    
+    #status.success {
+        display: block;
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    #status.error {
+        display: block;
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const d = document.getElementById("date");
+    const e = document.getElementById("empid");
+    const o = document.getElementById("ot");
+
+    const today = new Date().toISOString().split("T")[0];
+    d.max = today;
+    d.value = today;
+
+    e.addEventListener("input", () => {
+        e.value = e.value.replace(/\D/g, "");
+        validate();
+    });
+
+    d.addEventListener("input", validate);
+    o.addEventListener("input", validate);
+
+    validate();
+});
+
+function validate() {
+    const d = date.value;
+    const e = empid.value;
+    const o = ot.value;
+    updateBtn.disabled = !(d && e && o !== "");
+}
+
+async function updateSheet() {
+    const statusDiv = document.getElementById("status");
+    const updateBtn = document.getElementById("updateBtn");
+    
+    // Reset status and show it
+    statusDiv.style.display = "";
+    statusDiv.className = "";
+    
+    // Disable button and show updating status
+    updateBtn.disabled = true;
+    statusDiv.className = "updating";
+    statusDiv.innerText = "⏳ Updating attendance...";
+    
+    try {
+        const res = await fetch("/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                date: date.value,
+                empid: empid.value,
+                present: present.value,
+                ot: ot.value
+            })
+        });
+
+        const data = await res.json();
+        
+        if (data.status === "success") {
+            // Show success message
+            statusDiv.className = "success";
+            statusDiv.innerText = "✓ Attendance updated successfully!";
+            
+            // Clear overtime field after success
+            document.getElementById("ot").value = "";
+            
+            // Hide success message after 3 seconds
+            setTimeout(() => {
+                statusDiv.className = "";
+                statusDiv.style.display = "none";
+            }, 3000);
+        } else {
+            // Show error message
+            statusDiv.className = "error";
+            statusDiv.innerText = "✗ Error: " + (data.message || "Failed to update attendance");
+        }
+    } catch (error) {
+        // Show network error
+        statusDiv.className = "error";
+        statusDiv.innerText = "✗ Network error occurred. Please try again.";
+        console.error("Update error:", error);
+    }
+    
+    // Re-validate to enable button if needed
+    validate();
+}
+</script>
+{% endblock %}
